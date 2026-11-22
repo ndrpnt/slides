@@ -487,6 +487,8 @@ level: 2
 <!--
 * https://kubernetes.io/docs/concepts/overview/components/
 * https://kubernetes.io/docs/concepts/architecture/
+* https://kubernetes.io/images/docs/components-of-kubernetes.svg
+* voir DKADM pour faire une slide par composant et une slide récap
 -->
 
 ---
@@ -494,7 +496,7 @@ level: 2
 
 ---
 
-# TODO
+# Pod > Container sequence diagram
 
 <v-switch>
   <template #1>
@@ -756,7 +758,7 @@ level: 2
 
 ---
 
-# TODO 2
+# Deployment > ReplicaSet > Pod sequence diagram
 
 <v-switch>
   <template #1>
@@ -824,3 +826,199 @@ sequenceDiagram
 
   </template>
 </v-switch>
+
+---
+layout: section
+
+---
+
+# Concepts
+
+---
+level: 2
+
+---
+
+# Concepts – Database
+
+<!--
+* Une base de données qui privilégie la cohérence: etcd
+* seule source de vérité de l'état désiré de l'infra. _pas un seul autre composant n'est autoritaire sur quoi que ce soit_
+* Only stateful component in the system
+-->
+
+---
+level: 2
+
+---
+
+# Concepts – API
+
+<!--
+* Single unified entrypoint
+* Stateless
+* API Server
+https://cdn.prod.website-files.com/681e366f54a6e3ce87159ca4/6877c6811ce49cb60be1184a_Kubernetes-Admission-controllers-01-flow-diagram.jpeg
+* https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/
+-->
+
+---
+level: 2
+
+---
+
+# Concepts – Control Loops
+
+<!--
+* Controllers
+* https://kubernetes.io/docs/concepts/architecture/controller/
+* Level-driven and edge triggered
+* Mécanisme de watch
+* Des responsabilités limitées, du code plutôt simple. montrer un exemple de code une boucle de réconciliation d'un controller core
+* Une définition "finie" de l'univers pour être capable de le lister/watcher dans son ensemble
+-->
+
+---
+layout: section
+
+---
+
+# API resources
+
+---
+level: 2
+
+---
+
+# API resources – Disambiguation
+
+<!--
+resources, manifests, objects, kind
+https://iximiuz.com/en/posts/kubernetes-api-structure-and-terminology/
+-->
+
+---
+level: 2
+
+---
+
+# API resources – Standardized
+
+<!--
+* kind create cluster
+* kubectl api-resources
+
+* apiVersion (Group, Version), kind
+* kubectl explain pods
+* metadatas
+* kubectl explain replicasets.metadata
+* Namespaces
+* spec & status
+* Schema (OpenAPI v3)
+
+* Tooling is generic and does not know about the actual resources beforehand
+-->
+
+---
+level: 2
+
+---
+
+# API resources – Common Resources: Workloads
+
+<!--
+* Pod
+  * The actual workload, immutables (on supprime et recréer pour modifier)
+  * Premier diagramme séquence
+  * Toucher un mot du conteneur pause, et des namespaces réseau/pid
+* We don’t want to manage each workload individually (pet) > RS
+  * Thus pods become ephemeral and dynamic (cattle)
+  * Second diagramme séquence
+* How do we progressively deploy/update/rollback > deployment
+  * Third diagramme séquence
+* Hence we need stable access point > Services
+  * Les pods ont tous une IP fixe et peuvent communiquer dans un réseau à plat
+  * Kubernetes handles service discovery (pods can be added and removed) transparently
+  * Il y en a différents types
+* At some point we want to expose things outside of Kubernetes > LB/Ingress
+  * Ingress is an higher level abstraction almost a CR
+  * LB interacts with external APIs (usually the underlying cloud provider)
+
+* Responsabilités
+* Hiérarchie
+* Types des services
+-->
+
+---
+level: 2
+
+---
+
+# API resources – Common Resources: Network Exposition
+
+<!--
+Schema Ingress > Load Balancer > Nodeport > Service
+-->
+
+---
+level: 2
+
+---
+
+# API resources – Other resources
+
+<!--
+* A standard cluster exposes ~70 resources
+  * RBAC, NetPol, Volumes, …
+* Common extension
+  * `servicemonitors.monitoring.coreos.com`
+  * `certificates.cert-manager.io`
+-->
+
+---
+layout: section
+
+---
+
+# Extension mechanisms
+
+---
+level: 2
+
+---
+
+# Extension mechanisms – Decoupling & Extension
+
+<!--
+APIs: stable decoupling/extension points
+  CRI to integrate with container managers, CSI to integrate with storage providers, CNI to integrate with network providers, Ingress and Gateway API to delegate north/south traffic management
+Custom controller and CRDs
+
+https://kubernetes.io/docs/concepts/extend-kubernetes/
+https://blog.octo.com/extensions-kubernetes
+Un cluster Kube "moyen" c'est plus d’une dizaine de plugins
+Ingress controller, external-dns, cert-manager
+Collect logs, metrics, define alerts, dashboards as part of your application deployment
+-->
+
+---
+layout: section
+
+---
+
+# Tooling
+
+---
+level: 2
+
+---
+
+# Tooling – Configuration Management
+
+<!--
+kubectl, Helm, Argo CD
+`kubectl apply` / `helm install` (interractif -> CI -> GitOps)
+https://github.com/ndrpnt/awesome-kubernetes-configuration-management
+Peut être rester conceptuel et dire “configurer Kubernetes ~= configurer une API déclarative”
+Ou bien un DLC sur la config management schéma génération > mutation > validation > déploiement
+-->
